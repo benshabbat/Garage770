@@ -37,6 +37,9 @@ const deleteCar = async (id) => {
   return car;
 };
 
+const getOwnerId = async (id) =>
+  (await Car.findById(id).select("owner").lean())?.owner;
+
 const getCar = async (id) =>
   assertFound(await Car.findById(id).populate("services"), "Car");
 
@@ -44,10 +47,9 @@ const getCars = () => Car.find().populate("owner");
 
 const getCarsByType = (populate) => findAllPopulated(Car, populate);
 
-const getCarsWithService = () => Car.find().populate("services");
-
-const getCarsByOwner = (ownerId) =>
-  Car.find({ owner: ownerId }).populate("services");
+// All cars, or only the given owner's, with their services.
+const getCarsWithServices = (ownerId) =>
+  Car.find(ownerId ? { owner: ownerId } : {}).populate("services");
 
 const carService = {
   createCar,
@@ -56,8 +58,8 @@ const carService = {
   getCar,
   getCars,
   getCarsByType,
-  getCarsWithService,
-  getCarsByOwner,
+  getCarsWithServices,
+  getOwnerId,
 };
 
 export default carService;

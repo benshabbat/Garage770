@@ -16,9 +16,10 @@ export const getCars = sendResult(() => carService.getCars());
 export const getCarsByType = sendResult((req) =>
   carService.getCarsByType(req.query.populate)
 );
-export const getCarsWithService = sendResult(() =>
-  carService.getCarsWithService()
+// Admins get every car; other users get only their own.
+export const getCarsWithService = sendResult((req) =>
+  carService.getCarsWithServices(req.user.isAdmin ? undefined : req.user.id)
 );
 export const getCarsByOwner = sendResult((req) =>
-  carService.getCarsByOwner(req.params.user)
+  carService.getCarsWithServices(req.params.user)
 );

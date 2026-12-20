@@ -31,6 +31,11 @@ const deleteMessage = async (id) => {
   return message;
 };
 
+const getParticipantIds = async (id) => {
+  const message = await Message.findById(id).select("from to").lean();
+  return message ? [message.from, message.to] : [];
+};
+
 const getMessage = async (id) =>
   assertFound(await Message.findById(id), "Message");
 
@@ -53,6 +58,7 @@ const messageService = {
   getMessagesByUser,
   getMessages,
   getMessagesByType,
+  getParticipantIds,
 };
 
 export default messageService;

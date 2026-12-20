@@ -26,6 +26,15 @@ const deleteService = async (id) => {
   return service;
 };
 
+// The owner of the car the service belongs to.
+const getOwnerId = async (id) => {
+  const service = await Service.findById(id)
+    .select("car")
+    .populate({ path: "car", select: "owner" })
+    .lean();
+  return service?.car?.owner;
+};
+
 const getService = async (id) =>
   assertFound(await Service.findById(id), "Service");
 
@@ -50,6 +59,7 @@ const serviceService = {
   getServicesByType,
   getServicesByCar,
   getServicesByUser,
+  getOwnerId,
 };
 
 export default serviceService;

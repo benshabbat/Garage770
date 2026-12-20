@@ -9,15 +9,16 @@ import {
   getServicesByCar,
   getServicesByUser,
 } from "../controllers/service.js";
-import { verifyAdmin, verifyUser } from "../utils/verifyToken.js";
+import { isSelf, ownsCar, ownsService } from "../middleware/ownership.js";
+import { verifyAdmin } from "../utils/verifyToken.js";
 
 const router = express.Router();
 
 router.get("/", verifyAdmin, getServices);
 router.get("/populate", verifyAdmin, getServicesByType);
-router.get("/car/:car", verifyUser, getServicesByCar);
-router.get("/user/:user", verifyUser, getServicesByUser);
-router.get("/:id", verifyUser, getService);
+router.get("/car/:car", ownsCar("car"), getServicesByCar);
+router.get("/user/:user", isSelf("user"), getServicesByUser);
+router.get("/:id", ownsService("id"), getService);
 router.post("/:carId", verifyAdmin, createService);
 router.put("/:id", verifyAdmin, updateService);
 router.delete("/:id", verifyAdmin, deleteService);

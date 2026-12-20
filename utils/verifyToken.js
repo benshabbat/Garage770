@@ -11,16 +11,27 @@ export const verifyToken = (req, res, next) => {
   });
 };
 
-// Verifies the token, then lets the request through only if `isAllowed(req)` holds.
+// Verifies the token, then lets the request through only if `isAllowed(req)`
+// holds. `isAllowed` may be async.
 const authorize = (isAllowed) => (req, res, next) =>
-  verifyToken(req, res, (err) => {
+  verifyToken(req, res, async (err) => {
     if (err) return next(err);
-    return isAllowed(req) ? next() : next(createError(403, "You are not auth"));
+    let allowed;
+    try {
+      allowed = await isAllowed(req);
+    } catch (error) {
+      return next(error);
+    }
+    next(allowed ? undefined : createError(403, "You are not auth"));
   });
 
-// NOTE: kept as it was: any logged-in user passes, ownership is not checked yet.
-export const verifyUser = authorize(
-  (req) => req.user.id === req.params.id || req.user.isAdmin || req.user.id
-);
-
 export const verifyAdmin = authorize((req) => req.user.isAdmin);
+
+// Admins always pass. Anyone else passes only if their id is one of the
+// owner ids that `getOwnerIds(req)` returns (a single id or an array).
+export const verifyOwner = (getOwnerIds) =>
+  authorize(async (req) => {
+    if (req.user.isAdmin) return true;
+    const ownerIds = [await getOwnerIds(req)].flat();
+    return ownerIds.some((id) => id != null && String(id) === req.user.id);
+  });
