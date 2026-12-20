@@ -41,6 +41,12 @@ const deleteUser = async (id) => {
   return User.findByIdAndDelete(id);
 };
 
+// What the auth middleware needs, read fresh (null if the user was deleted).
+const getAuthUser = async (id) => {
+  const user = await User.findById(id).select("isAdmin").lean();
+  return user && { id: String(user._id), isAdmin: user.isAdmin };
+};
+
 const getUser = async (id) =>
   assertFound(await User.findById(id).populate("cars"), "User");
 
@@ -55,6 +61,7 @@ const userService = {
   getUser,
   getUsers,
   getUsersByType,
+  getAuthUser,
 };
 
 export default userService;

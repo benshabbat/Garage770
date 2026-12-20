@@ -13,10 +13,10 @@ const login = async ({ username, password }) => {
     user && (await bcrypt.compare(String(password ?? ""), user.password));
   if (!isPassword) throw createError(400, "Wrong password or username!");
 
-  const token = jwt.sign(
-    { id: user._id, isAdmin: user.isAdmin },
-    process.env.JWT
-  );
+  // The role is not stored in the token: it is read fresh on every request.
+  const token = jwt.sign({ id: user._id }, process.env.JWT, {
+    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+  });
   return { user, token };
 };
 

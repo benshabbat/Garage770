@@ -3,7 +3,7 @@
 import carService from "../services/carService.js";
 import messageService from "../services/messageService.js";
 import serviceService from "../services/serviceService.js";
-import { verifyOwner } from "../utils/verifyToken.js";
+import { verifyOwner } from "./auth.js";
 
 // The URL parameter is the user's own id.
 export const isSelf = (param) => verifyOwner((req) => req.params[param]);

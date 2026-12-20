@@ -10,7 +10,7 @@ import {
   getCarsByOwner,
 } from "../controllers/car.js";
 import { isSelf, ownsCar } from "../middleware/ownership.js";
-import { verifyAdmin, verifyToken } from "../utils/verifyToken.js";
+import { verifyAdmin, verifyToken } from "../middleware/auth.js";
 
 const router = express.Router();
 

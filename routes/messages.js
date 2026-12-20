@@ -9,7 +9,7 @@ import {
   getMessageByUser,
 } from "../controllers/message.js";
 import { inMessage, isSelf } from "../middleware/ownership.js";
-import { verifyAdmin, verifyToken } from "../utils/verifyToken.js";
+import { verifyAdmin, verifyToken } from "../middleware/auth.js";
 
 const router = express.Router();
 

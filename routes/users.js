@@ -8,7 +8,7 @@ import {
   getUsersByType,
 } from "../controllers/user.js";
 import { isSelf } from "../middleware/ownership.js";
-import { verifyAdmin } from "../utils/verifyToken.js";
+import { verifyAdmin } from "../middleware/auth.js";
 
 const router = express.Router();
 
