@@ -1,69 +1,26 @@
 import serviceService from "../services/serviceService.js";
+import { sendResult } from "../utils/asyncHandler.js";
 
-//test create user
-export const createService = async (req, res, next) => {
-  try {
-    const savedService = await serviceService.createService(req);
-    res.status(200).json(savedService);
-  } catch (err) {
-    next(err);
-  }
-};
-
-export const updateService = async (req, res, next) => {
-  try {
-    const updatedService = await serviceService.updateService(req);
-    res.status(200).json(updatedService);
-  } catch (error) {
-    next(error);
-  }
-};
-export const deleteService = async (req, res, next) => {
-  try {
-    await serviceService.deleteService(req);
-    res.status(200).json("The Service has been removed");
-  } catch (error) {
-    next(error);
-  }
-};
-export const getService = async (req, res, next) => {
-  try {
-    const service = await serviceService.getService(req);
-    res.status(200).json(service);
-  } catch (error) {
-    next(error);
-  }
-};
-export const getServices = async (req, res, next) => {
-  try {
-    const services = await serviceService.getServices();
-    res.status(200).json(services);
-  } catch (error) {
-    next(error);
-  }
-};
-export const getServicesByType = async (req, res, next) => {
-  try {
-    const services = await serviceService.getServicesByType(req);
-    res.status(200).json(services);
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getServicesByCar = async (req, res, next) => {
-  try {
-    const services = await serviceService.getServicesByCar(req);
-    res.status(200).json(services);
-  } catch (error) {
-    next(error);
-  }
-};
-export const getServicesByUser = async (req, res, next) => {
-  try {
-    const services = await serviceService.getServicesByUser(req);
-    res.status(200).json(services);
-  } catch (error) {
-    next(error);
-  }
-};
+export const createService = sendResult((req) =>
+  serviceService.createService(req.params.carId, req.body)
+);
+export const updateService = sendResult((req) =>
+  serviceService.updateService(req.params.id, req.body)
+);
+export const deleteService = sendResult(async (req) => {
+  await serviceService.deleteService(req.params.id);
+  return "The Service has been removed";
+});
+export const getService = sendResult((req) =>
+  serviceService.getService(req.params.id)
+);
+export const getServices = sendResult(() => serviceService.getServices());
+export const getServicesByType = sendResult((req) =>
+  serviceService.getServicesByType(req.query.populate)
+);
+export const getServicesByCar = sendResult((req) =>
+  serviceService.getServicesByCar(req.params.car)
+);
+export const getServicesByUser = sendResult((req) =>
+  serviceService.getServicesByUser(req.params.user)
+);

@@ -1,18 +1,13 @@
 import mongoose from "mongoose";
 
-const connectDB = async () => {
-    try {
-      await mongoose.connect(process.env.MONGO);
-      console.log("connected to mongoDB!");
-    } catch (error) {
-      throw error;
-    }
-  };
-  mongoose.connection.on("disconnected", () => {
-    console.log("MongoDB disconnected!");
-  });
-  mongoose.connection.on("connected", () => {
-    console.log("MongoDB connected!");
-  });
+// Keeps Mongoose 6 behavior and silences the Mongoose 7 deprecation warning.
+mongoose.set("strictQuery", true);
 
-  export default connectDB
+mongoose.connection.on("connected", () => console.log("MongoDB connected!"));
+mongoose.connection.on("disconnected", () =>
+  console.log("MongoDB disconnected!")
+);
+
+const connectDB = () => mongoose.connect(process.env.MONGO);
+
+export default connectDB;

@@ -1,66 +1,32 @@
 import messageService from "../services/messageService.js";
-export const createMessage = async (req, res, next) => {
-  try {
-    const savedMessage = await messageService.createMessage(req);
-    res.status(200).json(savedMessage);
-  } catch (err) {
-    next(err);
-  }
-};
-export const createMessageToAdmin = async (req, res, next) => {
-  try {
-    const savedMessage = await messageService.createMessageToAdmin(req);
-    res.status(200).json(savedMessage);
-  } catch (err) {
-    next(err);
-  }
-};
+import { sendResult } from "../utils/asyncHandler.js";
 
-export const updateMessage = async (req, res, next) => {
-  try {
-    const updatedMessage = await messageService.updateMessage(req);
-    res.status(200).json(updatedMessage);
-  } catch (error) {
-    next(error);
-  }
-};
-export const deleteMessage = async (req, res, next) => {
-  try {
-    await messageService.deleteMessage(req);
-    res.status(200).json("The Message has been removed");
-  } catch (error) {
-    next(error);
-  }
-};
-export const getMessage = async (req, res, next) => {
-  try {
-    const message = await messageService.getMessage(req);
-    res.status(200).json(message);
-  } catch (error) {
-    next(error);
-  }
-};
-export const getMessageByUser = async (req, res, next) => {
-  try {
-    const messages = await messageService.getMessageByUser(req);
-    res.status(200).json(messages);
-  } catch (error) {
-    next(error);
-  }
-};
-export const getMessages = async (req, res, next) => {
-  try {
-    const messages = await messageService.getMessages();
-    res.status(200).json(messages);
-  } catch (error) {
-    next(error);
-  }
-};
-export const getMessagesByType = async (req, res, next) => {
-  try {
-    const messages = await messageService.getMessagesByType(req);
-    res.status(200).json(messages);
-  } catch (error) {
-    next(error);
-  }
-};
+// POST /:from/:to
+export const createMessage = sendResult((req) =>
+  messageService.createMessage({
+    ...req.body,
+    from: req.params.from,
+    to: req.params.to,
+  })
+);
+// POST /to/:to, sender comes in the body
+export const createMessageToAdmin = sendResult((req) =>
+  messageService.createMessage({ ...req.body, to: req.params.to })
+);
+export const updateMessage = sendResult((req) =>
+  messageService.markAsRead(req.params.idMessage)
+);
+export const deleteMessage = sendResult(async (req) => {
+  await messageService.deleteMessage(req.params.id);
+  return "The Message has been removed";
+});
+export const getMessage = sendResult((req) =>
+  messageService.getMessage(req.params.id)
+);
+export const getMessageByUser = sendResult((req) =>
+  messageService.getMessagesByUser(req.params.id)
+);
+export const getMessages = sendResult(() => messageService.getMessages());
+export const getMessagesByType = sendResult((req) =>
+  messageService.getMessagesByType(req.query.populate)
+);

@@ -1,87 +1,44 @@
-import Service from "../models/Service.js";
 import Car from "../models/Car.js";
+import Service from "../models/Service.js";
+import { assertFound } from "../utils/error.js";
+import { findAllPopulated } from "../utils/query.js";
 
-//test create user
-const createService = async (req) => {
-  const carId = req.params.carId;
-  const newService = new Service({ ...req.body, car: carId });
-  try {
-    const savedService = await newService.save();
-    try {
-      await Car.findByIdAndUpdate(carId, {
-        $push: { services: [savedService._id] },
-      });
-    } catch (error) {
-      throw Error(error);
-    }
-    return savedService;
-  } catch (error) {
-    throw Error(error);
-  }
+const createService = async (carId, data) => {
+  assertFound(await Car.exists({ _id: carId }), "Car");
+  const service = await Service.create({ ...data, car: carId });
+  await Car.findByIdAndUpdate(carId, { $push: { services: service._id } });
+  return service;
 };
 
-const updateService = async (req) => {
-  try {
-    const updatedService = await Service.findByIdAndUpdate(
-      req.params.id,
-      {
-        $set: req.body,
-      },
-      { new: true }
-    );
-    return updatedService;
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const deleteService = async (req) => {
-  try {
-    await Service.findByIdAndDelete(req.params.id);
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const getService = async (req) => {
-  try {
-    const service = await Service.findById(req.params.id);
-    return service;
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const getServices = async () => {
-  try {
-    const services = await Service.find().populate("car");
-    return services;
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const getServicesByType = async (req) => {
-  const type = req.query.populate;
-  try {
-    const services = await Service.find().populate(type);
-    return services;
-  } catch (error) {
-    throw Error(error);
-  }
+const updateService = async (id, data) => {
+  const service = await Service.findByIdAndUpdate(
+    id,
+    { $set: data },
+    { new: true, runValidators: true }
+  );
+  return assertFound(service, "Service");
 };
 
-const getServicesByCar = async (req) => {
-  try {
-    const services = await Service.find({ car: req.params.car });
-    return services;
-  } catch (error) {
-    throw Error(error);
-  }
+// Removes the service and the reference from its car.
+const deleteService = async (id) => {
+  const service = assertFound(await Service.findByIdAndDelete(id), "Service");
+  await Car.findByIdAndUpdate(service.car, { $pull: { services: service._id } });
+  return service;
 };
-const getServicesByUser = async (req) => {
-  try {
-    const services = await Service.find({ owner: req.params.user });
-    return services;
-  } catch (error) {
-    throw Error(error);
-  }
+
+const getService = async (id) =>
+  assertFound(await Service.findById(id), "Service");
+
+const getServices = () => Service.find().populate("car");
+
+const getServicesByType = (populate) => findAllPopulated(Service, populate);
+
+const getServicesByCar = (carId) => Service.find({ car: carId });
+
+// Services have no owner field: find them through the user's cars.
+const getServicesByUser = async (userId) => {
+  const carIds = await Car.distinct("_id", { owner: userId });
+  return Service.find({ car: { $in: carIds } });
 };
 
 const serviceService = {

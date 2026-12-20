@@ -1,32 +1,26 @@
 import express from "express";
 import {
   createMessage,
+  createMessageToAdmin,
   updateMessage,
   deleteMessage,
   getMessage,
   getMessages,
-  createMessageToAdmin,
   getMessagesByType,
   getMessageByUser,
 } from "../controllers/message.js";
-import { verifyAdmin, verifyToken, verifyUser } from "../utils/verifyToken.js";
+import { verifyAdmin, verifyUser } from "../utils/verifyToken.js";
+
 const router = express.Router();
 
-//GET ALL BY POPULATE
+router.get("/", verifyAdmin, getMessages);
 router.get("/populate", verifyAdmin, getMessagesByType);
-//CREATE
-//CREATE
+router.get("/user/:id", verifyUser, getMessageByUser);
+router.get("/:id", verifyUser, getMessage);
 router.post("/to/:to", createMessageToAdmin);
 router.post("/:from/:to", createMessage);
-//UPDATE
+// Marks the message as read
 router.put("/:idMessage", verifyUser, updateMessage);
-//DELETE
 router.delete("/:id", verifyUser, deleteMessage);
-//GET
-router.get("/:id", verifyUser, getMessage);
-//GET
-router.get("/user/:id", verifyUser, getMessageByUser);
-//GET ALL
-router.get("/", verifyAdmin, getMessages);
 
 export default router;

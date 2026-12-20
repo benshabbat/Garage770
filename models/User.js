@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-const { Schema,SchemaTypes } = mongoose;
+const { SchemaTypes } = mongoose;
 
 const UserSchema = new mongoose.Schema(
   {
@@ -33,6 +33,15 @@ const UserSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    // Never send the password hash back in a response.
+    toJSON: {
+      transform: (doc, ret) => {
+        delete ret.password;
+        return ret;
+      },
+    },
+  }
 );
 export default mongoose.model("User", UserSchema);

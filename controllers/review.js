@@ -1,18 +1,7 @@
 import reviewService from "../services/reviewService.js";
-export const createReview = async (req, res, next) => {
-  try {
-    const savedReview = await reviewService.createReview(req);
-    res.status(200).json(savedReview);
-  } catch (err) {
-    next(err);
-  }
-};
+import { sendResult } from "../utils/asyncHandler.js";
 
-export const getReviews = async (req, res, next) => {
-  try {
-    const reviews = await reviewService.getReviews();
-    res.status(200).json(reviews);
-  } catch (error) {
-    next(error);
-  }
-};
+export const createReview = sendResult((req) =>
+  reviewService.createReview(req.body)
+);
+export const getReviews = sendResult(() => reviewService.getReviews());

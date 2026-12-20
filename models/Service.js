@@ -1,13 +1,8 @@
 import mongoose from "mongoose";
-const { Schema, SchemaTypes } = mongoose;
+const { SchemaTypes } = mongoose;
 
 const ServiceSchema = new mongoose.Schema(
   {
-    // user: {
-    //   type: SchemaTypes.ObjectId,
-    //   ref: "User",
-    //   required: true,
-    // },
     car: {
       type: SchemaTypes.ObjectId,
       ref: "Car",

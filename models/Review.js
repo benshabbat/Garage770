@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-const { Schema,SchemaTypes } = mongoose;
 
 const ReviewSchema = new mongoose.Schema(
   {

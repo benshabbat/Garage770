@@ -1,84 +1,52 @@
-import User from "../models/User.js";
 import bcrypt from "bcryptjs";
+import User from "../models/User.js";
+import { assertFound, createError } from "../utils/error.js";
+import { formatPhone } from "../utils/format.js";
+import { findAllPopulated } from "../utils/query.js";
 
+const hashPassword = async (password) =>
+  bcrypt.hash(String(password), await bcrypt.genSalt(10));
 
-function templatePhone(phone) {
-  if (phone.length === 10) {
-    phone = phone.slice(0, 3) + "-" + phone.slice(3, 10);
-  }
-  return phone;
-}
+const createUser = async ({ username, email, phone, password }) => {
+  if (!password) throw createError(400, "Password is required");
+  return User.create({
+    username,
+    email,
+    phone: formatPhone(phone),
+    password: await hashPassword(password),
+  });
+};
 
-const createUser = async (req) => {
-  const newUser = new User(req.body);
-  try {
-    const savedUser = await newUser.save();
-    return savedUser;
-  } catch (error) {
-    throw Error(error);
-  }
+// Only fields that were sent are changed; a new password is hashed.
+const updateUser = async (id, { password, phone, ...fields }) => {
+  const update = { ...fields };
+  if (password) update.password = await hashPassword(password);
+  if (phone !== undefined) update.phone = formatPhone(phone);
+  const user = await User.findByIdAndUpdate(
+    id,
+    { $set: update },
+    { new: true, runValidators: true }
+  );
+  return assertFound(user, "User");
 };
-const updateUser = async (req) => {
-  // Hash password
-  const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash(req.body.password, salt);
-  // const user = await User.findById(req.params.id)
-  const {phone}=req.body;
-  const newPhone = templatePhone(phone)
-  try {
-    const updatedUser = await User.findByIdAndUpdate(
-      req.params.id,
 
-      {
-        $set: { ...req.body, phone:newPhone, password: hashedPassword },
-      },
-      { new: true }
-    );
-    return updatedUser;
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const deleteUser = async (req) => {
-  try {
-    return await User.findByIdAndDelete(req.params.id);
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const getUser = async (req) => {
-  try {
-    const user = await User.findById(req.params.id).populate("cars");
-    return user;
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const getUsers = async () => {
-  try {
-    const users = await User.find();
-    return users;
-  } catch (error) {
-    throw Error(error);
-  }
-};
-const getUsersByType = async (req) => {
-  const type = req.query.populate;
-  try {
-    const users = await User.find().populate(type);
-    return users;
-  } catch (error) {
-    throw Error(error);
-  }
-};
+const deleteUser = async (id) =>
+  assertFound(await User.findByIdAndDelete(id), "User");
+
+const getUser = async (id) =>
+  assertFound(await User.findById(id).populate("cars"), "User");
+
+const getUsers = () => User.find();
+
+const getUsersByType = (populate) => findAllPopulated(User, populate);
 
 const userService = {
   createUser,
-  getUsersByType,
-  getUsers,
-  getUser,
-  deleteUser,
   updateUser,
+  deleteUser,
+  getUser,
+  getUsers,
+  getUsersByType,
 };
 
 export default userService;

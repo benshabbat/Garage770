@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-const { Schema, SchemaTypes } = mongoose;
+const { SchemaTypes } = mongoose;
 
 const CarSchema = new mongoose.Schema(
   {
@@ -9,16 +9,16 @@ const CarSchema = new mongoose.Schema(
       required: true,
     },
     numberPlate: {
-      type: "string",
+      type: String,
       required: true,
       unique: true,
     },
     km: {
-      type: "number",
+      type: Number,
       required: true,
     },
     brand: {
-      type: "string",
+      type: String,
       required: true,
     },
     services: {
