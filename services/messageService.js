@@ -32,6 +32,19 @@ const deleteMessage = async (id) => {
   return message;
 };
 
+// Removes every message the user sent or received, also from the other
+// participant's `messages` list.
+const deleteMessagesByUser = async (userId) => {
+  const messageIds = await Message.distinct("_id", {
+    $or: [{ from: userId }, { to: userId }],
+  });
+  await User.updateMany(
+    { messages: { $in: messageIds } },
+    { $pull: { messages: { $in: messageIds } } }
+  );
+  await Message.deleteMany({ _id: { $in: messageIds } });
+};
+
 const getParticipantIds = async (id) => {
   const message = await Message.findById(id).select("from to").lean();
   return message ? [message.from, message.to] : [];
@@ -55,6 +68,7 @@ const messageService = {
   createMessage,
   markAsRead,
   deleteMessage,
+  deleteMessagesByUser,
   getMessage,
   getMessagesByUser,
   getMessages,

@@ -37,6 +37,14 @@ const deleteCar = async (id) => {
   return car;
 };
 
+// Removes all of a user's cars and their services. Used when the user is
+// deleted, so the user's own `cars` list is left alone.
+const deleteCarsByOwner = async (ownerId) => {
+  const carIds = await Car.distinct("_id", { owner: ownerId });
+  await Service.deleteMany({ car: { $in: carIds } });
+  await Car.deleteMany({ owner: ownerId });
+};
+
 const getOwnerId = async (id) =>
   (await Car.findById(id).select("owner").lean())?.owner;
 
@@ -55,6 +63,7 @@ const carService = {
   createCar,
   updateCar,
   deleteCar,
+  deleteCarsByOwner,
   getCar,
   getCars,
   getCarsByType,
