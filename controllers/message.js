@@ -1,17 +1,15 @@
 import messageService from "../services/messageService.js";
 import { sendResult } from "../utils/asyncHandler.js";
 
-// POST /:from/:to
+// The sender is always the logged-in user, whatever the URL or body says,
+// and only the content fields are taken from the body.
 export const createMessage = sendResult((req) =>
   messageService.createMessage({
-    ...req.body,
-    from: req.params.from,
+    title: req.body.title,
+    description: req.body.description,
+    from: req.user.id,
     to: req.params.to,
   })
-);
-// POST /to/:to, sender comes in the body
-export const createMessageToAdmin = sendResult((req) =>
-  messageService.createMessage({ ...req.body, to: req.params.to })
 );
 export const updateMessage = sendResult((req) =>
   messageService.markAsRead(req.params.idMessage)

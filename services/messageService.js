@@ -5,6 +5,7 @@ import { findAllPopulated } from "../utils/query.js";
 
 // Saves the message and adds it to both the sender's and the recipient's list.
 const createMessage = async (data) => {
+  assertFound(await User.exists({ _id: data.to }), "User");
   const message = await Message.create(data);
   await User.updateMany(
     { _id: { $in: [message.from, message.to] } },
